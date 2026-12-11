@@ -4,8 +4,8 @@
     {
         public Guid id { get; set; }
         public string Nome { get; set; }
-        public byte Fileiras { get; set; }
-        public byte AssentosPorFileira { get; set; }
+        public int Fileiras { get; set; }
+        public int AssentosPorFileira { get; set; }
 
 
        

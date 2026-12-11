@@ -15,38 +15,38 @@ namespace API_CINESENAI.Repositories
         }
 
         // SELECT * FROM filmes ORDER BY titulo
-        public List<Filmes> ListarTodos()
+        public List<Filme> ListarTodos()
         {
-            return _context.Filmes.OrderBy(f => f.Titulo).ToList();
+            return _context.Filme.OrderBy(f => f.Titulo).ToList();
         }
 
         // SELECT * FROM filmes WHERE id = @id
-        public Filmes? BuscarPorId(Guid id)
+        public Filme? BuscarPorId(Guid id)
         {
-            return _context.Filmes.Find(id);
+            return _context.Filme.Find(id);
         }
 
         // INSERT INTO filmes
-        public void Cadastrar(Filmes filme)
+        public void Cadastrar(Filme filme)
         {
             filme.Id = Guid.NewGuid(); // o banco não gera o id sozinho
 
-            _context.Filmes.Add(filme);
+            _context.Filme.Add(filme);
             _context.SaveChanges();
         }
 
         // UPDATE filmes SET ... WHERE id = @id
-        public void Atualizar(Guid id, Filmes filme)
+        public void Atualizar(Guid id, Filme filme)
         {
-            Filmes? encontrado = _context.Filmes.Find(id);
+            Filme encontrado = _context.Filme.Find(id);
 
             if (encontrado != null)
             {
                 encontrado.Titulo = filme.Titulo;
-                encontrado.Genero = filme.Genero;
-                encontrado.DuracaoMinutos = filme.DuracaoMinutos;
-                encontrado.Descricao = filme.Descricao;
-                encontrado.UrlPoster = filme.UrlPoster;
+                encontrado.GeneroFilme = filme.GeneroFilme;
+                encontrado.DuracaoFilme = filme.DuracaoFilme;
+                encontrado.NomeFilme = filme.NomeFilme;
+                //encontrado.UrlPoster = filme.UrlPoster;
 
                 _context.SaveChanges();
             }
@@ -55,11 +55,11 @@ namespace API_CINESENAI.Repositories
         // DELETE FROM filmes WHERE id = @id
         public void Deletar(Guid id)
         {
-            Filmes? encontrado = _context.Filmes.Find(id);
+            Filme? encontrado = _context.Filme.Find(id);
 
             if (encontrado != null)
             {
-                _context.Filmes.Remove(encontrado);
+                _context.Filme.Remove(encontrado);
                 _context.SaveChanges();
             }
         }
@@ -67,11 +67,11 @@ namespace API_CINESENAI.Repositories
         // UPDATE filmes SET url_poster = @urlPoster WHERE id = @id
         public void AtualizarPoster(Guid id, string? urlPoster)
         {
-            Filmes? encontrado = _context.Filmes.Find(id);
+            Filme? encontrado = _context.Filme.Find(id);
 
             if (encontrado != null)
             {
-                encontrado.UrlPoster = urlPoster;
+                //encontrado.UrlPoster = urlPoster;
                 _context.SaveChanges();
             }
         }

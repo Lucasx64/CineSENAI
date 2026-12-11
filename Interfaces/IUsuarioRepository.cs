@@ -5,17 +5,17 @@ namespace API_CINESENAI.Interfaces
     /// <summary>Contrato do CRUD de usuário: diz O QUE existe, sem implementar.</summary>
     public interface IUsuarioRepository
     {
-        List<Usuarios> ListarTodos();
+        List<Usuario> ListarTodos();
 
-        Usuarios? BuscarPorId(Guid id);
+        Usuario? BuscarPorId(Guid id);
 
-        Usuarios? BuscarPorEmail(string email);
+        Usuario? BuscarPorEmail(string email);
 
-        Usuarios? Autenticar(string email, string senha);
+        Usuario? Autenticar(string email, string senha);
 
-        void Cadastrar(Usuarios usuario, string senha);
+        void Cadastrar(Usuario usuario, string senha);
 
-        void Atualizar(Guid id, Usuarios usuario, string senha);
+        void Atualizar(Guid id, Usuario usuario, string senha);
 
         void Deletar(Guid id);
     }

@@ -6,13 +6,13 @@ namespace API_CINESENAI.Interfaces
     {
        
       
-            List<Salas> ListarTodos();
+            List<Sala> ListarTodos();
 
-            Salas? BuscarPorId(Guid id);
+            Sala? BuscarPorId(Guid id);
 
-            void Cadastrar(Salas salas);
+            void Cadastrar(Sala salas);
 
-            void Atualizar(Guid id, Salas salas);
+            void Atualizar(Guid id, Sala salas);
 
             void Deletar(Guid id);
 

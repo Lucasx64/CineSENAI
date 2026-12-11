@@ -33,7 +33,7 @@ namespace API_CINESENAI.Controllers
         [HttpGet("{id}")]
         public IActionResult BuscarPorId(Guid id)
         {
-            Filmes? filme = _filmeRepository.BuscarPorId(id);
+            Filme? filme = _filmeRepository.BuscarPorId(id);
 
             if (filme == null)
                 return NotFound(new { mensagem = "Filme não encontrado." }); // 404
@@ -48,7 +48,7 @@ namespace API_CINESENAI.Controllers
             if (string.IsNullOrWhiteSpace(dto.Titulo) || string.IsNullOrWhiteSpace(dto.Genero) || dto.DuracaoMinutos <= 0)
                 return BadRequest(new { mensagem = "Preencha título, gênero e duração." }); // 400
 
-            Filmes filme = ParaModel(dto);
+            Filme filme = ParaModel(dto);
 
             _filmeRepository.Cadastrar(filme);
             return StatusCode(201, ParaResposta(filme)); // 201 + filme criado
@@ -120,42 +120,42 @@ namespace API_CINESENAI.Controllers
         [HttpDelete("{id}/imagem")]
         public IActionResult RemoverImagem(Guid id)
         {
-            Filmes? filme = _filmeRepository.BuscarPorId(id);
+            Filme? filme = _filmeRepository.BuscarPorId(id);
 
             if (filme == null)
                 return NotFound(new { mensagem = "Filme não encontrado." });
 
             // Apaga o arquivo se ele estiver na nossa pasta de imagens
-            if (filme.UrlPoster != null && filme.UrlPoster.Contains("/imagens/"))
-            {
-                string caminho = Path.Combine(_ambiente.WebRootPath, "imagens", Path.GetFileName(filme.UrlPoster));
-                if (System.IO.File.Exists(caminho))
-                    System.IO.File.Delete(caminho);
-            }
+            //if (filme.UrlPoster != null && filme.UrlPoster.Contains("/imagens/"))
+            //{
+            //    string caminho = Path.Combine(_ambiente.WebRootPath, "imagens", Path.GetFileName(filme.UrlPoster));
+            //    if (System.IO.File.Exists(caminho))
+            //        System.IO.File.Delete(caminho);
+            //}
 
             _filmeRepository.AtualizarPoster(id, null);
             return Ok(ParaResposta(_filmeRepository.BuscarPorId(id)!)); // 200
         }
 
         // DTO de entrada → Model
-        private static Filmes ParaModel(FilmeCadastroDTO dto) => new()
+        private static Filme ParaModel(FilmeCadastroDTO dto) => new()
         {
             Titulo = dto.Titulo,
-            Genero = dto.Genero,
-            DuracaoMinutos = dto.DuracaoMinutos,
-            Descricao = dto.Descricao,
-            UrlPoster = dto.UrlPoster
+            GeneroFilme = dto.Genero,
+            DuracaoFilme = dto.DuracaoMinutos,
+            NomeFilme = dto.Descricao,
+            //UrlPoster = dto.UrlPoster
         };
 
         // Model → DTO de resposta (sem as listas de avaliações e sessões)
-        private static FilmeRespostaDTO ParaResposta(Filmes f) => new()
+        private static FilmeRespostaDTO ParaResposta(Filme f) => new()
         {
             Id = f.Id,
             Titulo = f.Titulo,
-            Genero = f.Genero,
-            DuracaoMinutos = f.DuracaoMinutos,
-            Descricao = f.Descricao,
-            UrlPoster = f.UrlPoster
+            Genero = f.GeneroFilme,
+            DuracaoMinutos = f.DuracaoFilme,
+            Descricao = f.NomeFilme,
+           // UrlPoster = f.UrlPoster
         };
     }
 }

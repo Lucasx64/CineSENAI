@@ -16,7 +16,7 @@ namespace API_CINESENAI.DTO
         public Guid Id { get; set; }
         public string Titulo { get; set; } = null!;
         public string Genero { get; set; } = null!;
-        public short DuracaoMinutos { get; set; }
+        public int DuracaoMinutos { get; set; }
         public string? Descricao { get; set; }
         public string? UrlPoster { get; set; }
     }

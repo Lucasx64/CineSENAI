@@ -11,15 +11,21 @@ public partial class Sessoes
 
     public Guid SalaId { get; set; }
 
-    public DateTime Inicio { get; set; }
-
-    public DateTime Fim { get; set; }
-
     public decimal Preco { get; set; }
 
-    public virtual Filmes Filme { get; set; } = null!;
+    public DateTime DataHora { get; set; }
 
-    public virtual ICollection<Reservas> Reservas { get; set; } = new List<Reservas>();
+    public DateTime CriadoEm { get; set; }
 
-    public virtual Salas Sala { get; set; } = null!;
+    public DateTime? Inicio { get; set; }
+
+    public DateTime? Fim { get; set; }
+
+    public virtual Filme Filme { get; set; } = null!;
+
+    public virtual ICollection<Reserva> Reserva { get; set; } = new List<Reserva>();
+
+    public virtual ICollection<ReservaAssento> ReservaAssento { get; set; } = new List<ReservaAssento>();
+
+    public virtual Sala Sala { get; set; } = null!;
 }

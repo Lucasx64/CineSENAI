@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace API_CINESENAI.Controllers
 {
-    [Route("api/sala")]
+    [Route("api/salas")]
     [ApiController]
     public class SalaController : ControllerBase
     {
@@ -33,7 +33,7 @@ namespace API_CINESENAI.Controllers
         [HttpGet("{id}")]
         public IActionResult BuscarPorId(Guid id)
         {
-            Salas? salas = _salaRepository.BuscarPorId(id);
+            Sala? salas = _salaRepository.BuscarPorId(id);
 
             if (salas == null)
                 return NotFound(new { mensagem = "Sala não encontrada." }); // 404
@@ -48,7 +48,7 @@ namespace API_CINESENAI.Controllers
             if (string.IsNullOrWhiteSpace(dto.Nome) || dto.Fileiras <=0 || dto.AssentosPorFileira <= 0)
                 return BadRequest(new { mensagem = "Preencha Nome, fileiras e Assentos por Fileira." }); // 400
 
-            Salas salas = ParaModel(dto);
+            Sala salas = ParaModel(dto);
 
             _salaRepository.Cadastrar(salas);
             return StatusCode(201, ParaResposta(salas)); // 201 + filme criado
@@ -91,7 +91,7 @@ namespace API_CINESENAI.Controllers
         
 
         // DTO de entrada → Model
-        private static Salas ParaModel(SalaDTO dto) => new()
+        private static Sala ParaModel(SalaDTO dto) => new()
         {
             Id = dto.id,
             Nome = dto.Nome,
@@ -100,7 +100,7 @@ namespace API_CINESENAI.Controllers
         };
 
         // Model → DTO de resposta (sem as listas de avaliações e sessões)
-        private static SalaDTO ParaResposta(Salas f) => new()
+        private static SalaDTO ParaResposta(Sala f) => new()
         {
             id = f.Id,
             Nome = f.Nome,

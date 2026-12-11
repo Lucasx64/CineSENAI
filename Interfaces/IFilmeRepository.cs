@@ -5,13 +5,13 @@ namespace API_CINESENAI.Interfaces
     /// <summary>Contrato do CRUD de filmes.</summary>
     public interface IFilmeRepository
     {
-        List<Filmes> ListarTodos();
+        List<Filme> ListarTodos();
 
-        Filmes? BuscarPorId(Guid id);
+        Filme? BuscarPorId(Guid id);
 
-        void Cadastrar(Filmes filme);
+        void Cadastrar(Filme filme);
 
-        void Atualizar(Guid id, Filmes filme);
+        void Atualizar(Guid id, Filme filme);
 
         void Deletar(Guid id);
 

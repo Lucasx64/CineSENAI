@@ -14,9 +14,9 @@ namespace API_CINESENAI.Repositories
             _context = context;
         }
 
-        public void Atualizar(Guid id, Salas salas)
+        public void Atualizar(Guid id, Sala salas)
         {
-            Salas? encontrado = _context.Salas.Find(id);
+            Sala? encontrado = _context.Sala.Find(id);
 
             if (encontrado != null)
             {
@@ -28,34 +28,34 @@ namespace API_CINESENAI.Repositories
                 _context.SaveChanges();
             }
         }
-        public Salas? BuscarPorId(Guid id)
+        public Sala? BuscarPorId(Guid id)
         {
-            return _context.Salas.Find(id);
+            return _context.Sala.Find(id);
         }
 
-        public void Cadastrar(Salas salas)
+        public void Cadastrar(Sala salas)
         {
             salas.Id = Guid.NewGuid(); // o banco não gera o id sozinho
 
-            _context.Salas.Add(salas);
+            _context.Sala.Add(salas);
             _context.SaveChanges();
         }
 
         public void Deletar(Guid id)
         
         {
-            Salas? encontrado = _context.Salas.Find(id);
+            Sala? encontrado = _context.Sala.Find(id);
 
             if (encontrado != null)
             {
-                _context.Salas.Remove(encontrado);
+                _context.Sala.Remove(encontrado);
                 _context.SaveChanges();
             }
         }
 
-        public List<Salas> ListarTodos()
+        public List<Sala> ListarTodos()
         {
-            return _context.Salas.ToList();
+            return _context.Sala.ToList();
         }
     }
 }
