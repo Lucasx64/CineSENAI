@@ -38,6 +38,7 @@ builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
 builder.Services.AddScoped<IFilmeRepository, FilmeRepository>();
 builder.Services.AddScoped<ISalaRepository, SalaRepository>();
 builder.Services.AddScoped<ISessoesRepository, SessoesRepository>();
+builder.Services.AddScoped<IReservaRepository, ReservaRepository>();
 
 // JWT: ensina a API a conferir o token
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
