@@ -15,6 +15,10 @@ public partial class Filme
 
     public string? Titulo { get; set; }
 
+    public string? Descricao { get; set; }
+
+    public string? UrlPoster { get; set; }
+
     public virtual ICollection<Avaliacao> Avaliacao { get; set; } = new List<Avaliacao>();
 
     public virtual ICollection<Sessoes> Sessoes { get; set; } = new List<Sessoes>();

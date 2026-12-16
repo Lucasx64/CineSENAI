@@ -1,31 +1,29 @@
 ﻿namespace API_CINESENAI.DTO
 {
-    public class ReservaDTO
+    // ENTRADA: lista de assentos
+    public class ReservaCadastroDTO
     {
-        // ENTRADA: lista de assentos (não é coluna da tabela reservas)
-        public class ReservaCadastroDTO
-        {
-            public Guid SessaoId { get; set; }
-            public List<Guid> AssentoIds { get; set; } = new();
-        }
+        public Guid SessaoId { get; set; }
+        public List<Guid> AssentoIds { get; set; } = new();
+    }
 
-        // Assento dentro da reserva
-        public class ReservaAssentoDTO
-        {
-            public Guid Id { get; set; }
-            public string Fileira { get; set; } = null!;
-            public byte Numero { get; set; }
-        }
+    // Assento dentro da reserva
+    public class ReservaAssentoDTO
+    {
+        public Guid Id { get; set; }
+        public string Fileira { get; set; } = null!;
+        public byte Numero { get; set; }
+    }
 
-        // SAÍDA: nome do usuário, sessão completa e assentos
-        public class ReservaCompletaDTO
-        {
-            public Guid Id { get; set; }
-            public string Status { get; set; } = null!;
-            public DateTime CriadoEm { get; set; }
-            public string UsuarioNome { get; set; } = null!;
-            public SessoesDTO Sessao { get; set; } = null!;
-            public List<ReservaAssentoDTO> Assentos { get; set; } = new();
-        }
+    // SAÍDA
+    public class ReservaRespostaDTO
+    {
+        public Guid Id { get; set; }
+        public string Status { get; set; } = null!;
+        public DateTime CriadoEm { get; set; }
+        public decimal PrecoUnitario { get; set; }
+        public Guid SessaoId { get; set; }
+        public Guid UsuarioId { get; set; }
+        public List<ReservaAssentoDTO> Assentos { get; set; } = new();
     }
 }

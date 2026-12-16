@@ -1,4 +1,4 @@
-using API_CINESENAI.DTO;
+﻿using API_CINESENAI.DTO;
 using API_CINESENAI.Interfaces;
 using API_CINESENAI.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -26,7 +26,7 @@ namespace API_CINESENAI.Controllers
         public IActionResult ListarTodos()
         {
             var lista = _filmeRepository.ListarTodos().Select(ParaResposta);
-            return Ok(lista); // 200
+            return Ok(lista);
         }
 
         // GET api/filmes/{id}
@@ -36,7 +36,7 @@ namespace API_CINESENAI.Controllers
             Filme? filme = _filmeRepository.BuscarPorId(id);
 
             if (filme == null)
-                return NotFound(new { mensagem = "Filme não encontrado." }); // 404
+                return NotFound(new { mensagem = "Filme não encontrado." });
 
             return Ok(ParaResposta(filme));
         }
@@ -46,12 +46,12 @@ namespace API_CINESENAI.Controllers
         public IActionResult Cadastrar(FilmeCadastroDTO dto)
         {
             if (string.IsNullOrWhiteSpace(dto.Titulo) || string.IsNullOrWhiteSpace(dto.Genero) || dto.DuracaoMinutos <= 0)
-                return BadRequest(new { mensagem = "Preencha título, gênero e duração." }); // 400
+                return BadRequest(new { mensagem = "Preencha título, gênero e duração." });
 
             Filme filme = ParaModel(dto);
 
             _filmeRepository.Cadastrar(filme);
-            return StatusCode(201, ParaResposta(filme)); // 201 + filme criado
+            return StatusCode(201, ParaResposta(filme));
         }
 
         // PUT api/filmes/{id}
@@ -65,12 +65,12 @@ namespace API_CINESENAI.Controllers
                 return BadRequest(new { mensagem = "Preencha título, gênero e duração." });
 
             _filmeRepository.Atualizar(id, ParaModel(dto));
-            return Ok(ParaResposta(_filmeRepository.BuscarPorId(id)!)); // 200 + filme atualizado
+            return Ok(ParaResposta(_filmeRepository.BuscarPorId(id)!));
         }
 
         // DELETE api/filmes/{id}
         [HttpDelete("{id}")]
-        [Authorize(Roles = "ADMIN")] // só ADMIN pode apagar
+        [Authorize(Roles = "ADMIN")]
         public IActionResult Deletar(Guid id)
         {
             if (_filmeRepository.BuscarPorId(id) == null)
@@ -82,10 +82,10 @@ namespace API_CINESENAI.Controllers
             }
             catch (DbUpdateException)
             {
-                return Conflict(new { mensagem = "Filme possui sessões cadastradas." }); // 409
+                return Conflict(new { mensagem = "Filme possui sessões cadastradas." });
             }
 
-            return NoContent(); // 204
+            return NoContent();
         }
 
         // POST api/filmes/{id}/imagem  (form-data, campo "imagem")
@@ -99,7 +99,7 @@ namespace API_CINESENAI.Controllers
             if (imagem == null || imagem.Length == 0)
                 return BadRequest(new { mensagem = "Envie uma imagem." });
 
-            // Salva em wwwroot/imagens/{id}.jpg (ou .png...)
+            // Salva em wwwroot/imagens/{id}.ext
             string pasta = Path.Combine(_ambiente.WebRootPath, "imagens");
             Directory.CreateDirectory(pasta);
 
@@ -109,11 +109,10 @@ namespace API_CINESENAI.Controllers
                 imagem.CopyTo(arquivo);
             }
 
-            // URL pública da imagem (servida pelo app.UseStaticFiles)
             string url = $"{Request.Scheme}://{Request.Host}/imagens/{nomeArquivo}";
             _filmeRepository.AtualizarPoster(id, url);
 
-            return Ok(ParaResposta(_filmeRepository.BuscarPorId(id)!)); // 200
+            return Ok(ParaResposta(_filmeRepository.BuscarPorId(id)!));
         }
 
         // DELETE api/filmes/{id}/imagem
@@ -125,37 +124,37 @@ namespace API_CINESENAI.Controllers
             if (filme == null)
                 return NotFound(new { mensagem = "Filme não encontrado." });
 
-            // Apaga o arquivo se ele estiver na nossa pasta de imagens
-            //if (filme.UrlPoster != null && filme.UrlPoster.Contains("/imagens/"))
-            //{
-            //    string caminho = Path.Combine(_ambiente.WebRootPath, "imagens", Path.GetFileName(filme.UrlPoster));
-            //    if (System.IO.File.Exists(caminho))
-            //        System.IO.File.Delete(caminho);
-            //}
+            if (!string.IsNullOrWhiteSpace(filme.UrlPoster) && filme.UrlPoster.Contains("/imagens/"))
+            {
+                string caminho = Path.Combine(_ambiente.WebRootPath, "imagens", Path.GetFileName(filme.UrlPoster));
+                if (System.IO.File.Exists(caminho))
+                    System.IO.File.Delete(caminho);
+            }
 
             _filmeRepository.AtualizarPoster(id, null);
-            return Ok(ParaResposta(_filmeRepository.BuscarPorId(id)!)); // 200
+            return Ok(ParaResposta(_filmeRepository.BuscarPorId(id)!));
         }
 
-        // DTO de entrada → Model
+        // DTO de entrada -> Model
         private static Filme ParaModel(FilmeCadastroDTO dto) => new()
         {
             Titulo = dto.Titulo,
             GeneroFilme = dto.Genero,
             DuracaoFilme = dto.DuracaoMinutos,
-            NomeFilme = dto.Descricao,
-            //UrlPoster = dto.UrlPoster
+            Descricao = dto.Descricao,
+            NomeFilme = dto.Titulo,
+            UrlPoster = dto.UrlPoster
         };
 
-        // Model → DTO de resposta (sem as listas de avaliações e sessões)
+        // Model -> DTO de resposta
         private static FilmeRespostaDTO ParaResposta(Filme f) => new()
         {
             Id = f.Id,
             Titulo = f.Titulo,
             Genero = f.GeneroFilme,
             DuracaoMinutos = f.DuracaoFilme,
-            Descricao = f.NomeFilme,
-           // UrlPoster = f.UrlPoster
+            Descricao = f.Descricao,
+            UrlPoster = f.UrlPoster
         };
     }
 }

@@ -1,4 +1,4 @@
-using API_CINESENAI.DTO;
+﻿using API_CINESENAI.DTO;
 using API_CINESENAI.Interfaces;
 using API_CINESENAI.Models;
 using Microsoft.AspNetCore.Mvc;
@@ -30,9 +30,9 @@ namespace API_CINESENAI.Controllers
             Usuario? usuario = _usuarioRepository.Autenticar(login.Email, login.Senha);
 
             if (usuario == null)
-                return Unauthorized(new { mensagem = "E-mail ou senha inválidos." }); // 401
+                return Unauthorized(new { mensagem = "E-mail ou senha inválidos." });
 
-            return Ok(GerarResposta(usuario)); // 200
+            return Ok(GerarResposta(usuario));
         }
 
         // POST api/auth/cadastro
@@ -40,29 +40,31 @@ namespace API_CINESENAI.Controllers
         public IActionResult Cadastro(CadastroDTO dto)
         {
             if (string.IsNullOrWhiteSpace(dto.Nome) || string.IsNullOrWhiteSpace(dto.Email) || string.IsNullOrWhiteSpace(dto.Senha))
-                return BadRequest(new { mensagem = "Preencha todos os campos." }); // 400
+                return BadRequest(new { mensagem = "Preencha todos os campos." });
 
             if (_usuarioRepository.BuscarPorEmail(dto.Email) != null)
-                return Conflict(new { mensagem = "E-mail já cadastrado." }); // 409
+                return Conflict(new { mensagem = "E-mail já cadastrado." });
 
             var usuario = new Usuario
             {
                 NomeUsuario = dto.Nome,
                 EmailUsuario = dto.Email,
-                //Cargo = "USUARIO" // todo cadastro público entra como USUARIO
+                Cargo = "USUARIO" // todo cadastro público entra como USUARIO
             };
 
             _usuarioRepository.Cadastrar(usuario, dto.Senha);
-            return StatusCode(201, GerarResposta(usuario)); // 201
+            return StatusCode(201, GerarResposta(usuario));
         }
 
         // Monta o token (claims id e tipo) e a resposta que o front espera
         private AuthRespostaDTO GerarResposta(Usuario usuario)
         {
+            var cargo = string.IsNullOrWhiteSpace(usuario.Cargo) ? "USUARIO" : usuario.Cargo;
+
             var claims = new List<Claim>
             {
                 new Claim("id", usuario.Id.ToString()),
-                new Claim("tipo", "USUARIO") // usado no [Authorize(Roles = "ADMIN")]
+                new Claim("tipo", cargo) // usado no [Authorize(Roles = "ADMIN")]
             };
 
             var chave = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Chave"]!));
@@ -78,7 +80,7 @@ namespace API_CINESENAI.Controllers
             {
                 Token = new JsonWebTokenHandler().CreateToken(descricao),
                 Nome = usuario.NomeUsuario,
-                Cargo = "USUARIO"
+                Cargo = cargo
             };
         }
     }

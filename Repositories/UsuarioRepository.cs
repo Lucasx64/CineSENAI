@@ -1,7 +1,6 @@
-using API_CINESENAI.Contexts;
+﻿using API_CINESENAI.Contexts;
 using API_CINESENAI.Interfaces;
 using API_CINESENAI.Models;
-using Microsoft.AspNetCore.Identity;
 
 namespace API_CINESENAI.Repositories
 {
@@ -9,9 +8,6 @@ namespace API_CINESENAI.Repositories
     public class UsuarioRepository : IUsuarioRepository
     {
         private readonly CineSenaiContext _context;
-
-        // Gera e confere o hash da senha (já vem no ASP.NET, sem pacote extra)
-        private readonly PasswordHasher<Usuarios> _hasher = new();
 
         public UsuarioRepository(CineSenaiContext context)
         {
@@ -35,31 +31,21 @@ namespace API_CINESENAI.Repositories
             return _context.Usuario.FirstOrDefault(u => u.EmailUsuario == email);
         }
 
-        // Busca pelo e-mail e confere se a senha bate com o hash salvo
+        // Busca pelo e-mail e confere a senha (simples; ideal: hash)
         public Usuario? Autenticar(string email, string senha)
         {
             Usuario? usuario = BuscarPorEmail(email);
-
-            if (usuario == null)
-                return null;
-
-            try
-            {
-                var resultado = senha; //  _hasher.VerifyHashedPassword(usuario, usuario.SenhaUsuario, senha);
-                return usuario;
-            }
-            catch (FormatException)
-            {
-                return null; // hash salvo em outro formato
-            }
+            if (usuario == null) return null;
+            return usuario.SenhaUsuario == senha ? usuario : null;
         }
 
         // INSERT INTO usuarios
         public void Cadastrar(Usuario usuario, string senha)
         {
-            usuario.Id = Guid.NewGuid();         // o banco não gera o id sozinho
+            usuario.Id = Guid.NewGuid();
             usuario.CriadoEm = DateTime.Now;
-            usuario.SenhaUsuario = senha;  //_hasher.HashPassword(usuario, senha);
+            usuario.SenhaUsuario = senha;
+            usuario.Cargo ??= "USUARIO";
 
             _context.Usuario.Add(usuario);
             _context.SaveChanges();
@@ -74,8 +60,10 @@ namespace API_CINESENAI.Repositories
             {
                 encontrado.NomeUsuario = usuario.NomeUsuario;
                 encontrado.EmailUsuario = usuario.EmailUsuario;
-                //encontrado.Cargo = usuario.Cargo;
-                encontrado.SenhaUsuario = senha;  // _hasher.HashPassword(encontrado, senha);
+                if (!string.IsNullOrWhiteSpace(usuario.Cargo))
+                    encontrado.Cargo = usuario.Cargo;
+                if (!string.IsNullOrWhiteSpace(senha))
+                    encontrado.SenhaUsuario = senha;
 
                 _context.SaveChanges();
             }

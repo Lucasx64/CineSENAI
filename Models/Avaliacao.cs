@@ -9,7 +9,7 @@ public partial class Avaliacao
 
     public Guid FilmeId { get; set; }
 
-    public short Nota { get; set; }
+    public decimal Nota { get; set; }
 
     public string? Comentario { get; set; }
 

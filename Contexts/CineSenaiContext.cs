@@ -67,6 +67,7 @@ public partial class CineSenaiContext : DbContext
             entity.Property(e => e.CriadoEm)
                 .HasDefaultValueSql("(sysdatetime())")
                 .HasColumnName("Criado_em");
+            entity.Property(e => e.Nota).HasColumnType("decimal(18, 0)");
 
             entity.HasOne(d => d.Filme).WithMany(p => p.Avaliacao)
                 .HasForeignKey(d => d.FilmeId)
@@ -84,12 +85,18 @@ public partial class CineSenaiContext : DbContext
             entity.Property(e => e.Id)
                 .HasDefaultValueSql("(newid())")
                 .HasColumnName("id");
+            entity.Property(e => e.Descricao)
+                .HasMaxLength(250)
+                .IsUnicode(false);
             entity.Property(e => e.GeneroFilme).HasMaxLength(50);
             entity.Property(e => e.NomeFilme).HasMaxLength(150);
             entity.Property(e => e.Titulo)
                 .HasMaxLength(100)
                 .IsUnicode(false)
                 .HasColumnName("titulo");
+            entity.Property(e => e.UrlPoster)
+                .HasMaxLength(250)
+                .IsUnicode(false);
         });
 
         modelBuilder.Entity<Reserva>(entity =>
@@ -231,6 +238,9 @@ public partial class CineSenaiContext : DbContext
             entity.Property(e => e.Id)
                 .HasDefaultValueSql("(newid())")
                 .HasColumnName("id");
+            entity.Property(e => e.Cargo)
+                .HasMaxLength(150)
+                .IsUnicode(false);
             entity.Property(e => e.CriadoEm)
                 .HasDefaultValueSql("(sysdatetime())")
                 .HasColumnName("Criado_em");

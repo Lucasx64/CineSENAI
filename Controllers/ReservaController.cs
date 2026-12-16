@@ -1,24 +1,21 @@
 ﻿using API_CINESENAI.DTO;
 using API_CINESENAI.Interfaces;
 using API_CINESENAI.Models;
-using API_CINESENAI.Repositories;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using static API_CINESENAI.DTO.ReservaDTO;
+using Microsoft.EntityFrameworkCore;
 
 namespace API_CINESENAI.Controllers
 {
     [Route("api/reserva")]
     [ApiController]
     [Authorize]
-    
     public class ReservaController : ControllerBase
     {
         private readonly IReservaRepository _reservaRepository;
-        private readonly ISessaoRepository _sessaoRepository;
+        private readonly ISessoesRepository _sessaoRepository;
 
-        public ReservaController(IReservaRepository reservaRepository, ISessaoRepository sessaoRepository)
+        public ReservaController(IReservaRepository reservaRepository, ISessoesRepository sessaoRepository)
         {
             _reservaRepository = reservaRepository;
             _sessaoRepository = sessaoRepository;
@@ -27,63 +24,69 @@ namespace API_CINESENAI.Controllers
         // Id do usuário logado (claim "id" do token)
         private Guid UsuarioLogadoId => Guid.Parse(User.FindFirst("id")!.Value);
 
-        // POST api/reservas
+        // POST api/reserva
         [HttpPost]
         public IActionResult Cadastrar(ReservaCadastroDTO dto)
         {
-            if (dto.AssentoIds == null || dto.AssentoIds.Count == 0)
-                return BadRequest(new { mensagem = "Selecione ao menos um assento." }); // 400
-
-            Sessoes? sessao = _sessaoRepository.BuscarPorId(dto.SessaoId);
+            var sessao = _sessaoRepository.BuscarPorId(dto.SessaoId);
             if (sessao == null)
-                return NotFound(new { mensagem = "Sessão não encontrada." }); // 404
+                return NotFound(new { mensagem = "Sessão não encontrada." });
 
-            // Os assentos precisam ser da sala dessa sessão
-            var assentos = _sessaoRepository.AssentosDaSala(sessao.SalaId)
-                .Where(a => dto.AssentoIds.Contains(a.Id))
-                .ToList();
+            if (dto.AssentoIds == null || dto.AssentoIds.Count == 0)
+                return BadRequest(new { mensagem = "Selecione ao menos um assento." });
 
-            if (assentos.Count != dto.AssentoIds.Distinct().Count())
-                return BadRequest(new { mensagem = "Algum assento não pertence à sala desta sessão." });
-
-            var ocupados = _sessaoRepository.AssentosOcupados(sessao.Id);
-            if (assentos.Any(a => ocupados.Contains(a.Id)))
-                return Conflict(new { mensagem = "Algum assento já foi reservado." }); // 409
-
-            Reserva reserva = _reservaRepository.Cadastrar(UsuarioLogadoId, sessao.Id, sessao.Preco, assentos.Select(a => a.Id).ToList());
-
-            // Busca de novo para trazer usuário, sessão e assentos
-            return StatusCode(201, Conversoes.Reserva(_reservaRepository.BuscarPorId(reserva.Id)!)); // 201
+            var reserva = _reservaRepository.Cadastrar(UsuarioLogadoId, dto.SessaoId, sessao.Preco, dto.AssentoIds);
+            return StatusCode(201, ParaResposta(reserva));
         }
 
-        // GET api/reservas/minhas
+        // GET api/reserva/minhas
         [HttpGet("minhas")]
         public IActionResult ListarMinhas()
         {
-            var lista = _reservaRepository.ListarPorUsuario(UsuarioLogadoId).Select(Conversoes.Reserva);
-            return Ok(lista); // 200
+            var lista = _reservaRepository.ListarPorUsuario(UsuarioLogadoId).Select(ParaResposta);
+            return Ok(lista);
         }
 
-        public IReservaRepository Get_reservaRepository1()
+        // GET api/reserva (admin)
+        [HttpGet]
+        [Authorize(Roles = "ADMIN")]
+        public IActionResult ListarTodas()
         {
-            return _reservaRepository;
+            var lista = _reservaRepository.ListarTodos().Select(ParaResposta);
+            return Ok(lista);
         }
 
-        // DELETE api/reservas/{id}  (cancela, não apaga)
+        // DELETE api/reserva/{id}  (cancela, não apaga)
         [HttpDelete("{id}")]
-        public IActionResult Cancelar(Guid id, IReservaRepository _reservaRepository1)
+        public IActionResult Cancelar(Guid id)
         {
-            Reserva? reserva = _reservaRepository1.BuscarPorId(id);
+            Reserva? reserva = _reservaRepository.BuscarPorId(id);
 
             if (reserva == null)
-                return NotFound(new { mensagem = "Reserva não encontrada." }); // 404
+                return NotFound(new { mensagem = "Reserva não encontrada." });
 
             // Só o dono da reserva ou um ADMIN pode cancelar
             if (reserva.UsuarioId != UsuarioLogadoId && !User.IsInRole("ADMIN"))
-                return StatusCode(403, new { mensagem = "Acesso negado." }); // 403
+                return StatusCode(403, new { mensagem = "Acesso negado." });
 
             _reservaRepository.Cancelar(id);
-            return NoContent(); // 204
+            return NoContent();
         }
+
+        private static ReservaRespostaDTO ParaResposta(Reserva r) => new()
+        {
+            Id = r.Id,
+            Status = r.Status,
+            CriadoEm = r.CriadoEm,
+            PrecoUnitario = r.PrecoUnitario,
+            SessaoId = r.SessaoId,
+            UsuarioId = r.UsuarioId,
+            Assentos = r.ReservaAssento?.Select(ra => new ReservaAssentoDTO
+            {
+                Id = ra.AssentoId,
+                Fileira = ra.Assento?.Fileira ?? string.Empty,
+                Numero = ra.Assento?.Numero ?? 0
+            }).ToList() ?? new List<ReservaAssentoDTO>()
+        };
     }
 }

@@ -15,6 +15,8 @@ public partial class Usuario
 
     public DateTime CriadoEm { get; set; }
 
+    public string? Cargo { get; set; }
+
     public virtual ICollection<Avaliacao> Avaliacao { get; set; } = new List<Avaliacao>();
 
     public virtual ICollection<Reserva> Reserva { get; set; } = new List<Reserva>();

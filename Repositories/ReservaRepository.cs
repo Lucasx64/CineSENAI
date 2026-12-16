@@ -13,13 +13,14 @@ namespace API_CINESENAI.Repositories
         {
             _context = context;
         }
+
         private IQueryable<Reserva> ConsultaCompleta()
         {
             return _context.Reserva
                 .Include(r => r.Usuario)
-                .Include(r => r.ReservaAssento)
+                .Include(r => r.ReservaAssento).ThenInclude(ra => ra.Assento)
                 .Include(r => r.Sessao).ThenInclude(s => s.Filme)
-                .Include(r => r.Sessao).ThenInclude(s => s.Filme);
+                .Include(r => r.Sessao).ThenInclude(s => s.Sala);
         }
 
         public List<Reserva> ListarPorUsuario(Guid usuarioId)
@@ -35,34 +36,58 @@ namespace API_CINESENAI.Repositories
             return ConsultaCompleta().FirstOrDefault(r => r.Id == id);
         }
 
-        public Reserva Cadastrar(Guid usuarioId, Guid sessaoId, decimal preco, List<Guid>  assentoIds)
+        public Reserva Cadastrar(Guid usuarioId, Guid sessaoId, decimal preco, List<Guid> assentoIds)
         {
+            var sessao = _context.Sessoes.FirstOrDefault(s => s.Id == sessaoId)
+                ?? throw new InvalidOperationException("Sessão não encontrada.");
+
+            var assentos = _context.Assento
+                .Where(a => a.SalaId == sessao.SalaId && assentoIds.Contains(a.Id))
+                .ToList();
+
+            if (assentos.Count != assentoIds.Count)
+                throw new InvalidOperationException("Um ou mais assentos são inválidos para a sala da sessão.");
+
             var reserva = new Reserva
             {
                 Id = Guid.NewGuid(),
                 UsuarioId = usuarioId,
                 SessaoId = sessaoId,
-                Status = "ATIVA",
+                Status = "pendente",
                 PrecoUnitario = preco,
                 CriadoEm = DateTime.UtcNow
             };
 
-            var assentos = _context.ReservaAssento.Where(a => assentoIds.Contains(a.ReservaId)).ToList();
             foreach (var assento in assentos)
-                reserva.ReservaAssento.Add(assento);
+            {
+                reserva.ReservaAssento.Add(new ReservaAssento
+                {
+                    ReservaId = reserva.Id,
+                    AssentoId = assento.Id,
+                    SalaId = sessao.SalaId,
+                    SessaoId = sessaoId,
+                    Status = reserva.Status,
+                    CriadoEm = DateTime.UtcNow
+                });
+            }
 
             _context.Reserva.Add(reserva);
             _context.SaveChanges();
 
-            return reserva;
+            return ConsultaCompleta().First(r => r.Id == reserva.Id);
         }
 
         public void Cancelar(Guid id)
         {
-            Reserva? encontrada = _context.Reserva.Find(id);
+            Reserva? encontrada = _context.Reserva
+                .Include(r => r.ReservaAssento)
+                .FirstOrDefault(r => r.Id == id);
+
             if (encontrada != null)
             {
-                encontrada.Status = "CANCELADA";
+                encontrada.Status = "cancelada";
+                foreach (var ra in encontrada.ReservaAssento)
+                    ra.Status = "cancelada";
                 _context.SaveChanges();
             }
         }

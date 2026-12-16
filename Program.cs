@@ -1,4 +1,4 @@
-using API_CINESENAI.Contexts;
+﻿using API_CINESENAI.Contexts;
 using API_CINESENAI.Interfaces;
 using API_CINESENAI.Repositories;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -12,7 +12,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers(o =>
     o.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true);
 
-// Swagger com o botão Authorize (cadeado) para colar o token
+// Swagger com o botÃ£o Authorize (cadeado) para colar o token
 builder.Services.AddSwaggerGen(options =>
 {
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
@@ -20,7 +20,7 @@ builder.Services.AddSwaggerGen(options =>
         Type = SecuritySchemeType.Http,
         Scheme = "bearer",
         BearerFormat = "JWT",
-        Description = "Cole só o token (sem a palavra Bearer)"
+        Description = "Cole sÃ³ o token (sem a palavra Bearer)"
     });
 
     options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
@@ -29,16 +29,17 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
-// Banco: lê a connection string "CineSenai" do appsettings.json
+// Banco: lÃª a connection string "CineSenai" do appsettings.json
 builder.Services.AddDbContext<CineSenaiContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("CineSenai")));
 
-// Repositórios (injeção de dependência)
+// RepositÃ³rios (injeÃ§Ã£o de dependÃªncia)
 builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
 builder.Services.AddScoped<IFilmeRepository, FilmeRepository>();
 builder.Services.AddScoped<ISalaRepository, SalaRepository>();
 builder.Services.AddScoped<ISessoesRepository, SessoesRepository>();
 builder.Services.AddScoped<IReservaRepository, ReservaRepository>();
+builder.Services.AddScoped<IAvaliacaoRepository, AvaliacaoRepository>();
 
 // JWT: ensina a API a conferir o token
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -52,17 +53,17 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateIssuerSigningKey = true,
             IssuerSigningKey = new SymmetricSecurityKey(
                 Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Chave"]!)),
-            RoleClaimType = "tipo" // [Authorize(Roles = "Admin")] lê a claim "tipo"
+            RoleClaimType = "tipo" // [Authorize(Roles = "Admin")] lÃª a claim "tipo"
         };
     });
 
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
-{
+//if (app.Environment.IsDevelopment())
+//{
     app.UseSwagger();
     app.UseSwaggerUI();
-}
+//}
 
 app.UseHttpsRedirection();
 
@@ -74,3 +75,4 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+

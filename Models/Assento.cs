@@ -9,7 +9,7 @@ public partial class Assento
 
     public string Fileira { get; set; } = null!;
 
-    public int Numero { get; set; }
+    public byte Numero { get; set; }
 
     public Guid SalaId { get; set; }
 

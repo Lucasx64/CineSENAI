@@ -1,4 +1,4 @@
-using API_CINESENAI.DTO;
+﻿using API_CINESENAI.DTO;
 using API_CINESENAI.Interfaces;
 using API_CINESENAI.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace API_CINESENAI.Controllers
 {
-    /// <summary>CRUD de usuário — use como modelo para os outros controllers.</summary>
+    /// <summary>CRUD de usuário.</summary>
     [Route("api/[controller]")]
     [ApiController]
     [Authorize] // todas as rotas pedem token, menos as marcadas com [AllowAnonymous]
@@ -25,7 +25,7 @@ namespace API_CINESENAI.Controllers
         public IActionResult ListarTodos()
         {
             var lista = _usuarioRepository.ListarTodos().Select(ParaResposta);
-            return Ok(lista); // 200
+            return Ok(lista);
         }
 
         // GET api/usuario/{id}
@@ -35,28 +35,31 @@ namespace API_CINESENAI.Controllers
             Usuario? usuario = _usuarioRepository.BuscarPorId(id);
 
             if (usuario == null)
-                return NotFound(new { mensagem = "Usuário não encontrado." }); // 404
+                return NotFound(new { mensagem = "Usuário não encontrado." });
 
             return Ok(ParaResposta(usuario));
         }
 
-        // POST api/usuario  (o cadastro público fica no AuthController)
+        // POST api/usuario
         [HttpPost]
-        [AllowAnonymous] // aberto: cadastra escolhendo o cargo
+        [AllowAnonymous] // aberto: cadastra escolhendo o cargo (ajuste conforme regra do projeto)
         public IActionResult Cadastrar(UsuarioCadastroDTO dto)
         {
+            if (string.IsNullOrWhiteSpace(dto.Nome) || string.IsNullOrWhiteSpace(dto.Email) || string.IsNullOrWhiteSpace(dto.Senha))
+                return BadRequest(new { mensagem = "Preencha nome, e-mail e senha." });
+
             if (_usuarioRepository.BuscarPorEmail(dto.Email) != null)
-                return Conflict(new { mensagem = "E-mail já cadastrado." }); // 409
+                return Conflict(new { mensagem = "E-mail já cadastrado." });
 
             var usuario = new Usuario
             {
                 NomeUsuario = dto.Nome,
                 EmailUsuario = dto.Email,
-                //Cargo = dto.Cargo
+                Cargo = string.IsNullOrWhiteSpace(dto.Cargo) ? "USUARIO" : dto.Cargo
             };
 
             _usuarioRepository.Cadastrar(usuario, dto.Senha);
-            return Created(); // 201
+            return StatusCode(201, ParaResposta(usuario));
         }
 
         // PUT api/usuario/{id}
@@ -70,16 +73,16 @@ namespace API_CINESENAI.Controllers
             {
                 NomeUsuario = dto.Nome,
                 EmailUsuario = dto.Email,
-                //Cargo = dto.Cargo
+                Cargo = string.IsNullOrWhiteSpace(dto.Cargo) ? null : dto.Cargo
             };
 
             _usuarioRepository.Atualizar(id, usuario, dto.Senha);
-            return NoContent(); // 204
+            return NoContent();
         }
 
         // DELETE api/usuario/{id}
         [HttpDelete("{id}")]
-        [Authorize(Roles = "ADMIN")] // só ADMIN pode apagar
+        [Authorize(Roles = "ADMIN")]
         public IActionResult Deletar(Guid id)
         {
             if (_usuarioRepository.BuscarPorId(id) == null)
@@ -91,7 +94,7 @@ namespace API_CINESENAI.Controllers
             }
             catch (DbUpdateException)
             {
-                return Conflict(new { mensagem = "Usuário possui reservas ou avaliações." }); // 409
+                return Conflict(new { mensagem = "Usuário possui reservas ou avaliações." });
             }
 
             return NoContent();
@@ -103,7 +106,7 @@ namespace API_CINESENAI.Controllers
             Id = u.Id,
             Nome = u.NomeUsuario,
             Email = u.EmailUsuario,
-            //Cargo = u.Cargo,
+            Cargo = u.Cargo ?? "USUARIO",
             CriadoEm = u.CriadoEm
         };
     }

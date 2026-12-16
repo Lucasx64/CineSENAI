@@ -61,7 +61,7 @@ namespace API_CINESENAI.Controllers
             if (_salaRepository.BuscarPorId(id) == null)
                 return NotFound(new { mensagem = "Sala não encontrada." });
 
-            if (string.IsNullOrWhiteSpace(dto.Nome) ||(dto.Fileiras) > 0 || dto.AssentosPorFileira <= 0)
+            if (string.IsNullOrWhiteSpace(dto.Nome) || dto.Fileiras <= 0 || dto.AssentosPorFileira <= 0)
                 return BadRequest(new { mensagem = "Preencha Nome, Fileira e Assentos por Fileira." });
 
             _salaRepository.Atualizar(id, ParaModel(dto));
@@ -112,3 +112,4 @@ namespace API_CINESENAI.Controllers
 
     }
 }
+

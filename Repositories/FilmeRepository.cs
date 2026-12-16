@@ -1,4 +1,4 @@
-using API_CINESENAI.Contexts;
+﻿using API_CINESENAI.Contexts;
 using API_CINESENAI.Interfaces;
 using API_CINESENAI.Models;
 
@@ -29,7 +29,7 @@ namespace API_CINESENAI.Repositories
         // INSERT INTO filmes
         public void Cadastrar(Filme filme)
         {
-            filme.Id = Guid.NewGuid(); // o banco não gera o id sozinho
+            filme.Id = Guid.NewGuid();
 
             _context.Filme.Add(filme);
             _context.SaveChanges();
@@ -38,15 +38,16 @@ namespace API_CINESENAI.Repositories
         // UPDATE filmes SET ... WHERE id = @id
         public void Atualizar(Guid id, Filme filme)
         {
-            Filme encontrado = _context.Filme.Find(id);
+            Filme? encontrado = _context.Filme.Find(id);
 
             if (encontrado != null)
             {
                 encontrado.Titulo = filme.Titulo;
                 encontrado.GeneroFilme = filme.GeneroFilme;
                 encontrado.DuracaoFilme = filme.DuracaoFilme;
-                encontrado.NomeFilme = filme.NomeFilme;
-                //encontrado.UrlPoster = filme.UrlPoster;
+                encontrado.Descricao = filme.Descricao;
+                encontrado.NomeFilme = filme.NomeFilme ?? filme.Titulo;
+                // UrlPoster é atualizado pelo endpoint de imagem
 
                 _context.SaveChanges();
             }
@@ -71,7 +72,7 @@ namespace API_CINESENAI.Repositories
 
             if (encontrado != null)
             {
-                //encontrado.UrlPoster = urlPoster;
+                encontrado.UrlPoster = urlPoster;
                 _context.SaveChanges();
             }
         }

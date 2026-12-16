@@ -68,7 +68,7 @@ namespace API_CINESENAI.Controllers
         public IActionResult Deletar(Guid id)
         {
             if (_sessoesRepository.BuscarPorId(id) == null)
-                return NotFound(new { mensagem = "Sessoe não encontrada." });
+                return NotFound(new { mensagem = "Sessão não encontrada." });
 
             try
             {
@@ -76,7 +76,7 @@ namespace API_CINESENAI.Controllers
             }
             catch (DbUpdateException)
             {
-                return Conflict(new { mensagem = "Sessoes possui assentos cadastrados." }); // 409
+                return Conflict(new { mensagem = "Sessão possui assentos cadastrados." }); // 409
             }
 
             return NoContent(); // 204
